@@ -1,0 +1,191 @@
+[
+  {
+    "name": "basic_normalization",
+    "case_type": "normal",
+    "input_payload": {
+      "messages": [
+        " Hello World  ",
+        "HELLO world",
+        "Check this {username}",
+        null
+      ],
+      "rules": {
+        "lowercase": true,
+        "collapse_whitespace": true,
+        "strip_characters": "?!",
+        "expand_macros": {
+          "{username}": "Alice"
+        },
+        "max_length": null,
+        "deduplicate": true
+      }
+    },
+    "expected_output": {
+      "transformed": [
+        "hello world",
+        "check this alice"
+      ],
+      "stats": {
+        "original_count": 4,
+        "transformed_count": 2,
+        "duplicates_removed": 1,
+        "invalid_entries": 1,
+        "warnings": [
+          "Skipped non-text entry at index 3"
+        ]
+      }
+    }
+  },
+  {
+    "name": "mixed_types",
+    "case_type": "normal",
+    "input_payload": {
+      "messages": [
+        "JSON",
+        {"id": 1, "text": "hello"},
+        ["list", "items"],
+        42,
+        "Spacing   issues"
+      ],
+      "rules": {
+        "lowercase": false,
+        "collapse_whitespace": true,
+        "strip_characters": ",",
+        "expand_macros": {},
+        "max_length": 30,
+        "deduplicate": true
+      }
+    },
+    "expected_output": {
+      "transformed": [
+        "JSON",
+        "{\"id\": 1 \"text\": \"hello\"}",
+        "[\"list\" \"items\"]",
+        "42",
+        "Spacing issues"
+      ],
+      "stats": {
+        "original_count": 5,
+        "transformed_count": 5,
+        "duplicates_removed": 0,
+        "invalid_entries": 0,
+        "warnings": [
+          "Converted non-string entry at index 1 to JSON string",
+          "Converted non-string entry at index 2 to JSON string",
+          "Coerced entry at index 3 to string value"
+        ]
+      }
+    }
+  },
+  {
+    "name": "missing_messages",
+    "case_type": "invalid",
+    "input_payload": {
+      "rules": {
+        "lowercase": true
+      }
+    },
+    "expected_output": {
+      "transformed": [],
+      "stats": {
+        "original_count": 0,
+        "transformed_count": 0,
+        "duplicates_removed": 0,
+        "invalid_entries": 0,
+        "warnings": [
+          "Missing 'messages' iterable in payload."
+        ]
+      },
+      "error": "missing_messages"
+    }
+  },
+  {
+    "name": "large_dataset",
+    "case_type": "edge",
+    "input_payload": {
+      "messages": [
+        "Status OK",
+        "status ok",
+        "ERROR   reported",
+        "Warning: {username}",
+        "Warning: {username}!!!",
+        "   Extra spaces   ",
+        "123",
+        "123",
+        "Nested {username} data",
+        "Status OK",
+        "status ok",
+        "ERROR   reported",
+        "Warning: {username}",
+        "Warning: {username}!!!",
+        "   Extra spaces   ",
+        "123",
+        "123",
+        "Nested {username} data",
+        "Status OK",
+        "status ok",
+        "ERROR   reported",
+        "Warning: {username}",
+        "Warning: {username}!!!",
+        "   Extra spaces   ",
+        "123",
+        "123",
+        "Nested {username} data",
+        "Status OK",
+        "status ok",
+        "ERROR   reported",
+        "Warning: {username}",
+        "Warning: {username}!!!",
+        "   Extra spaces   ",
+        "123",
+        "123",
+        "Nested {username} data"
+      ],
+      "rules": {
+        "lowercase": true,
+        "collapse_whitespace": true,
+        "strip_characters": ":!",
+        "expand_macros": {
+          "{username}": "User42"
+        },
+        "max_length": null,
+        "deduplicate": true
+      }
+    },
+    "expected_output": {
+      "transformed": [
+        "status ok",
+        "error reported",
+        "warning user42",
+        "extra spaces",
+        "123",
+        "nested user42 data"
+      ],
+      "stats": {
+        "original_count": 36,
+        "transformed_count": 6,
+        "duplicates_removed": 30,
+        "invalid_entries": 0,
+        "warnings": []
+      }
+    }
+  },
+  {
+    "name": "invalid_payload_type",
+    "case_type": "invalid",
+    "input_payload": ["not", "a", "mapping"],
+    "expected_output": {
+      "transformed": [],
+      "stats": {
+        "original_count": 0,
+        "transformed_count": 0,
+        "duplicates_removed": 0,
+        "invalid_entries": 0,
+        "warnings": [
+          "Payload must be a mapping; received list"
+        ]
+      },
+      "error": "invalid_payload"
+    }
+  }
+]
