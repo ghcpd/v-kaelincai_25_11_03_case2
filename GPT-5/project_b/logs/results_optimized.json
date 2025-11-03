@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "total": 5,
+    "accuracy": 0.6667,
+    "edge_success_rate": 0.5,
+    "invalid_handling_rate": 1.0,
+    "successes": 3,
+    "failures": 2
+  },
+  "cases": [
+    {
+      "id": "T1",
+      "status": "success",
+      "error_type": null,
+      "elapsed_ms": 0.147,
+      "memory_diff_kb": 4.0,
+      "correctness": true
+    },
+    {
+      "id": "T2",
+      "status": "success",
+      "error_type": null,
+      "elapsed_ms": 0.034,
+      "memory_diff_kb": 0.0,
+      "correctness": true
+    },
+    {
+      "id": "T3",
+      "status": "expected-error",
+      "error_type": "RouteComputationError",
+      "elapsed_ms": 0.041,
+      "memory_diff_kb": 0.0,
+      "correctness": true
+    },
+    {
+      "id": "T4",
+      "status": "expected-error",
+      "error_type": "RouteValidationError",
+      "elapsed_ms": 0.025,
+      "memory_diff_kb": 0.0,
+      "correctness": true
+    },
+    {
+      "id": "T5",
+      "status": "success",
+      "error_type": null,
+      "elapsed_ms": 0.169,
+      "memory_diff_kb": 12.0,
+      "correctness": null
+    }
+  ]
+}
