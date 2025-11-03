@@ -1,6 +1,0 @@
-iterations: 20
-total_time_seconds: 0.041662
-avg_time_ms: 2.083
-start_memory_mb: 20.54
-peak_memory_mb: 20.62
-failures: 0

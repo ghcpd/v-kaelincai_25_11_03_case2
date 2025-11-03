@@ -1,0 +1,1 @@
+Run project_a/run_tests.sh to populate measured runtimes. The test harness will overwrite this file with JSON-formatted metrics.

@@ -1,0 +1,144 @@
+[
+  {
+    "id": "normal_basic_route",
+    "description": "Shortest path across a simple four-node graph without constraints.",
+    "category": "normal",
+    "payload": {
+      "nodes": ["A", "B", "C", "D"],
+      "edges": [
+        {"from": "A", "to": "B", "weight": 1},
+        {"from": "B", "to": "C", "weight": 2},
+        {"from": "C", "to": "D", "weight": 1},
+        {"from": "A", "to": "D", "weight": 10}
+      ],
+      "source": "A",
+      "target": "D",
+      "blocked_nodes": [],
+      "blocked_edges": []
+    },
+    "expected": {
+      "path": ["A", "B", "C", "D"],
+      "cost": 4.0,
+      "visited_nodes": {"min": 3, "max": 4},
+      "warnings": []
+    }
+  },
+  {
+    "id": "edge_same_source_target",
+    "description": "Source and target are identical, should short-circuit with warning.",
+    "category": "edge",
+    "payload": {
+      "nodes": ["center", "leaf"],
+      "edges": [
+        {"from": "center", "to": "leaf", "weight": 3}
+      ],
+      "source": "center",
+      "target": "center",
+      "blocked_nodes": [],
+      "blocked_edges": []
+    },
+    "expected": {
+      "path": ["center"],
+      "cost": 0.0,
+      "visited_nodes": {"min": 1, "max": 1},
+      "warnings": [
+        "Source and target are identical; returning zero-length path."
+      ]
+    }
+  },
+  {
+    "id": "edge_blocked_preferred_path",
+    "description": "Direct route is blocked, algorithm must detour through alternate nodes.",
+    "category": "edge",
+    "payload": {
+      "nodes": ["A", "B", "C", "D"],
+      "edges": [
+        {"from": "A", "to": "B", "weight": 1},
+        {"from": "B", "to": "D", "weight": 1},
+        {"from": "A", "to": "C", "weight": 2},
+        {"from": "C", "to": "D", "weight": 1}
+      ],
+      "source": "A",
+      "target": "D",
+      "blocked_nodes": ["B"],
+      "blocked_edges": []
+    },
+    "expected": {
+      "path": ["A", "C", "D"],
+      "cost": 3.0,
+      "visited_nodes": {"min": 3, "max": 3},
+      "warnings": []
+    }
+  },
+  {
+    "id": "stress_dense_graph",
+    "description": "Denser graph with multiple cycles to evaluate performance and pruning.",
+    "category": "stress",
+    "payload": {
+      "nodes": ["S", "A", "B", "C", "D", "E", "F", "G", "H", "T"],
+      "edges": [
+        {"from": "S", "to": "A", "weight": 2},
+        {"from": "S", "to": "B", "weight": 5},
+        {"from": "A", "to": "C", "weight": 2},
+        {"from": "A", "to": "B", "weight": 1},
+        {"from": "B", "to": "C", "weight": 1},
+        {"from": "C", "to": "D", "weight": 2},
+        {"from": "D", "to": "T", "weight": 2},
+        {"from": "B", "to": "E", "weight": 1},
+        {"from": "E", "to": "F", "weight": 1},
+        {"from": "F", "to": "T", "weight": 10},
+        {"from": "C", "to": "G", "weight": 1},
+        {"from": "G", "to": "H", "weight": 1},
+        {"from": "H", "to": "T", "weight": 1},
+        {"from": "E", "to": "C", "weight": 2},
+        {"from": "F", "to": "G", "weight": 1},
+        {"from": "D", "to": "E", "weight": 2}
+      ],
+      "source": "S",
+      "target": "T",
+      "blocked_nodes": [],
+      "blocked_edges": []
+    },
+    "expected": {
+      "path": ["S", "A", "C", "G", "H", "T"],
+      "cost": 7.0,
+      "visited_nodes": {"min": 6, "max": 10},
+      "warnings": []
+    }
+  },
+  {
+    "id": "invalid_edges_type",
+    "description": "Edges collection is malformed and should raise validation error.",
+    "category": "invalid",
+    "payload": {
+      "nodes": ["N1", "N2"],
+      "edges": "invalid",
+      "source": "N1",
+      "target": "N2",
+      "blocked_nodes": [],
+      "blocked_edges": []
+    },
+    "expect_error": true,
+    "expected_error": "RouteValidationError"
+  },
+  {
+    "id": "invalid_unreachable_target",
+    "description": "Target is isolated through blocked edges, triggering computation error.",
+    "category": "invalid",
+    "payload": {
+      "nodes": ["A", "B", "C"],
+      "edges": [
+        {"from": "A", "to": "B", "weight": 1},
+        {"from": "B", "to": "C", "weight": 1}
+      ],
+      "source": "A",
+      "target": "C",
+      "blocked_nodes": [],
+      "blocked_edges": [
+        {"from": "B", "to": "C"}
+      ]
+    },
+    "expect_error": true,
+    "expected_error": "RouteComputationError"
+  }
+]
