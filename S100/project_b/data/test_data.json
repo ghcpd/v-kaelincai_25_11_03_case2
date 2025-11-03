@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "name": "normal_case",
+      "category": "normal",
+      "description": "Valid records with mixed casing, surrounding whitespace, and duplicated identifiers requiring score resolution.",
+      "input_type": "records",
+      "input": {
+        "records": [
+          {"id": " 001 ", "name": " alice smith ", "score": 42.5, "tags": ["Finance", "Remote", "Remote "]},
+          {"id": "002", "name": "Bob Stone", "score": 55, "tags": ["Engineering", "Remote"]},
+          {"id": "001", "name": "Alice Smith", "score": "43.5", "tags": ["finance", " Leadership" ]},
+          {"id": "003", "name": "Cara", "score": 60, "tags": []}
+        ]
+      },
+      "expected": {
+        "sanitized_count": 3,
+        "summary": {
+          "total_records": 4,
+          "unique_ids": 3,
+          "mean_score": 52.833333333333336,
+          "tag_frequencies": {
+            "finance": 1,
+            "leadership": 1,
+            "engineering": 1,
+            "remote": 1
+          },
+          "duplicate_ids": ["001"]
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "missing_and_invalid",
+      "category": "invalid",
+      "description": "Records containing null values, missing fields, and non-mapping entries should report structured errors while continuing processing.",
+      "input_type": "records",
+      "input": {
+        "records": [
+          {"id": "004", "name": "Delta", "score": 0, "tags": ["Ops", " OnCall "]},
+          {"id": "005", "name": null, "score": 50, "tags": ["Ops"]},
+          "not a mapping",
+          {"id": "006", "name": "Echo", "score": "77", "tags": ["Ops", "ops"]},
+          {"id": "006", "name": "Echo", "score": 65, "tags": ["Ops"]},
+          {"id": "007", "name": "Gamma", "score": "12.5", "tags": ["Ops", " health "]}
+        ]
+      },
+      "expected": {
+        "sanitized_count": 3,
+        "summary": {
+          "total_records": 6,
+          "unique_ids": 3,
+          "mean_score": 29.833333333333332,
+          "tag_frequencies": {
+            "ops": 3,
+            "oncall": 1,
+            "health": 1
+          },
+          "duplicate_ids": ["006"]
+        },
+        "errors": [
+          {"index": 1, "error": "name is null"},
+          {"index": 2, "error": "record is not a mapping"}
+        ]
+      }
+    },
+    {
+      "name": "non_list_input",
+      "category": "invalid",
+      "description": "Incoming payload is not a list and should short-circuit with a descriptive error and NaN summary metrics.",
+      "input_type": "raw",
+      "input": "not a list",
+      "expected": {
+        "sanitized_count": 0,
+        "summary": {
+          "total_records": 0,
+          "unique_ids": 0,
+          "mean_score": "nan",
+          "tag_frequencies": {},
+          "duplicate_ids": []
+        },
+        "errors": [
+          {"index": null, "error": "input is not a list of records"}
+        ]
+      }
+    },
+    {
+      "name": "malformed_tags",
+      "category": "edge",
+      "description": "Nested tag structures and non-string tag entries should be rejected individually without preventing other valid records from processing.",
+      "input_type": "records",
+      "input": {
+        "records": [
+          {"id": "007", "name": "Foxtrot", "score": 75, "tags": ["Sales", ["Nested"], "Retail"]},
+          {"id": "008", "name": "Golf", "score": 80, "tags": ["sales", " field "]},
+          {"id": "009", "name": "Hotel", "score": 45, "tags": [123, "admin"]}
+        ]
+      },
+      "expected": {
+        "sanitized_count": 1,
+        "summary": {
+          "total_records": 3,
+          "unique_ids": 1,
+          "mean_score": 80.0,
+          "tag_frequencies": {
+            "sales": 1,
+            "field": 1
+          },
+          "duplicate_ids": []
+        },
+        "errors": [
+          {"index": 0, "error": "tag is not textual"},
+          {"index": 2, "error": "tag is not textual"}
+        ]
+      }
+    },
+    {
+      "name": "performance_case",
+      "category": "performance",
+      "description": "Large batch with systematic duplicates used for performance and stability analysis.",
+      "input_type": "generated",
+      "input": {
+        "unique_ids": 10,
+        "duplicates_per_id": 5,
+        "base_score": 10.0
+      },
+      "expected": {
+        "sanitized_count": 10,
+        "summary": {
+          "total_records": 50,
+          "unique_ids": 10,
+          "mean_score": 59.0,
+          "tag_frequencies": {
+            "stress": 10,
+            "group_0": 4,
+            "tag_4": 10,
+            "group_1": 3,
+            "group_2": 3
+          },
+          "duplicate_ids": [
+            "stress_0",
+            "stress_1",
+            "stress_2",
+            "stress_3",
+            "stress_4",
+            "stress_5",
+            "stress_6",
+            "stress_7",
+            "stress_8",
+            "stress_9"
+          ]
+        },
+        "errors_count": 0
+      }
+    }
+  ]
+}

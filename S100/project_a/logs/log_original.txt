@@ -1,0 +1,43 @@
+{
+  "total_cases": 5,
+  "passed_cases": 5,
+  "accuracy": 1.0,
+  "edge_success_rate": 1.0,
+  "metrics": [
+    {
+      "name": "normal_case",
+      "category": "normal",
+      "elapsed": 3.350002225488424e-05,
+      "passed": true,
+      "error_count": 0
+    },
+    {
+      "name": "missing_and_invalid",
+      "category": "invalid",
+      "elapsed": 2.589996438473463e-05,
+      "passed": true,
+      "error_count": 2
+    },
+    {
+      "name": "non_list_input",
+      "category": "invalid",
+      "elapsed": 1.3998942449688911e-06,
+      "passed": true,
+      "error_count": 1
+    },
+    {
+      "name": "malformed_tags",
+      "category": "edge",
+      "elapsed": 1.2599979527294636e-05,
+      "passed": true,
+      "error_count": 2
+    },
+    {
+      "name": "performance_case",
+      "category": "performance",
+      "elapsed": 0.00011599995195865631,
+      "passed": true,
+      "error_count": 0
+    }
+  ]
+}
