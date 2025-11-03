@@ -1,7 +1,0 @@
-{
-  "performance_cases": 1,
-  "baseline_median_runtime_seconds": 0.00015114996349439025,
-  "optimized_median_runtime_seconds": 0.00013666002778336405,
-  "estimated_speedup": 1.1060290704315963,
-  "timestamp": 1762146774.5924814
-}

@@ -1,0 +1,9 @@
+# Requirements for Original Implementation
+# These are intentionally minimal to show no optimization dependencies
+
+# No special dependencies needed for the original implementation
+# Only using Python standard library
+
+# For testing framework
+pytest>=7.4.0
+pytest-json-report>=1.5.0
